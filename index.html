@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oxford Kelime Ustası — A1 • A2 • B1 • B2 • C1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button id="brandHomeBtn" class="brand" type="button" title="Ana Sayfaya Dön">
+        <span class="brand-logo">OX</span>
+        <div class="brand-text">
+          <span class="brand-title">Oxford Kelime Ustası</span>
+          <span class="brand-sub">A1 – C1 Akıllı Tekrar Sistemi</span>
+        </div>
+      </button>
+
+      <div class="topbar-actions">
+        <button id="soundToggleBtn" class="icon-btn" type="button" title="Sesli Telaffuz Aç/Kapat">
+          <span id="soundIcon">🔊</span>
+          <span class="hide-sm">Ses</span>
+        </button>
+        <button id="addWordModalBtn" class="icon-btn" type="button" title="Yeni Kelime Ekle">
+          <span>➕</span>
+          <span class="hide-sm">Kelime Ekle</span>
+        </button>
+        <button id="backupModalBtn" class="icon-btn" type="button" title="İlerlemeyi Yedekle / Yükle">
+          <span>💾</span>
+          <span class="hide-sm">Yedekle</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== HOME VIEW (SINIFLAR) ==================== -->
+    <section id="homeView" class="view active">
+      <div class="hero-card">
+        <div class="hero-info">
+          <h1>Seviye Sınıfını Seç ve Başla</h1>
+          <p>
+            Türkçesini gör, İngilizcesini yaz. Yanlış yaptığın veya bilmediğin kelimeler
+            <strong>4–5 kelime sonra</strong> tekrar karşına çıkar ve başarı oranına göre
+            <span class="pill-inline green">Biliyor</span>,
+            <span class="pill-inline yellow">Orta</span> veya
+            <span class="pill-inline red">Bilmiyor</span> kutularına yerleşir.
+          </p>
+        </div>
+        <div class="global-stats" id="globalStats">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="levels-grid" id="levelsGrid">
+        <!-- Populated by JS: A1, A2, B1, B2, C1 cards -->
+      </div>
+    </section>
+
+    <!-- ==================== STUDY VIEW (SINIF İÇİ) ==================== -->
+    <section id="studyView" class="view">
+      <div class="study-header">
+        <button id="backToHomeBtn" class="back-btn" type="button">
+          ← Sınıflara Dön
+        </button>
+        <div class="study-title-group">
+          <span id="activeLevelBadge" class="level-badge">A1</span>
+          <h2 id="activeModeTitle">A1 Sınıfı Çalışması</h2>
+        </div>
+        <button id="resetFilterBtn" class="filter-reset-btn hidden" type="button">
+          Tüm Sınıfı Çalış ✕
+        </button>
+      </div>
+
+      <!-- 3 MASTERY BOXES + UNSEEN -->
+      <div class="boxes-grid">
+        <button class="mastery-box box-green" id="boxBtnGreen" type="button" data-bucket="green">
+          <div class="box-top">
+            <span class="box-dot"></span>
+            <span class="box-name">Biliyor (Yeşil)</span>
+          </div>
+          <div class="box-count" id="countGreen">0</div>
+          <div class="box-hint">Görmek & tekrar için tıkla →</div>
+        </button>
+
+        <button class="mastery-box box-yellow" id="boxBtnYellow" type="button" data-bucket="yellow">
+          <div class="box-top">
+            <span class="box-dot"></span>
+            <span class="box-name">Orta (Sarı)</span>
+          </div>
+          <div class="box-count" id="countYellow">0</div>
+          <div class="box-hint">Görmek & tekrar için tıkla →</div>
+        </button>
+
+        <button class="mastery-box box-red" id="boxBtnRed" type="button" data-bucket="red">
+          <div class="box-top">
+            <span class="box-dot"></span>
+            <span class="box-name">Bilmiyor (Kırmızı)</span>
+          </div>
+          <div class="box-count" id="countRed">0</div>
+          <div class="box-hint">Görmek & tekrar için tıkla →</div>
+        </button>
+
+        <button class="mastery-box box-unseen" id="boxBtnUnseen" type="button" data-bucket="unseen">
+          <div class="box-top">
+            <span class="box-dot"></span>
+            <span class="box-name">Yeni / Sorulmamış</span>
+          </div>
+          <div class="box-count" id="countUnseen">0</div>
+          <div class="box-hint">Tüm listeyi gör →</div>
+        </button>
+      </div>
+
+      <!-- QUIZ CARD -->
+      <div class="quiz-card" id="quizCard">
+        <div class="quiz-meta">
+          <span id="wordPosBadge" class="pos-badge">isim</span>
+          <span id="requeueTag" class="requeue-tag hidden">🔁 Tekrar Kelimesi</span>
+          <span id="wordHistoryBadge" class="history-badge">Yeni Kelime</span>
+        </div>
+
+        <div class="prompt-area">
+          <div class="prompt-label">TÜRKÇE ANLAMI</div>
+          <div id="turkishPrompt" class="turkish-prompt">yükleniyor...</div>
+          <div id="letterHintDisplay" class="letter-hint hidden"></div>
+        </div>
+
+        <form id="answerForm" class="answer-form" autocomplete="off">
+          <div class="input-row">
+            <input
+              id="englishInput"
+              type="text"
+              class="english-input"
+              placeholder="İngilizcesini yaz..."
+              autocomplete="off"
+              autocapitalize="none"
+              autocorrect="off"
+              spellcheck="false"
+            />
+            <button id="checkBtn" class="primary-btn" type="submit">
+              Kontrol Et
+            </button>
+          </div>
+
+          <div class="quiz-secondary-actions" id="quizSecondaryActions">
+            <button id="hintBtn" class="ghost-btn" type="button">
+              💡 İpucu (Harf Aç)
+            </button>
+            <button id="dontKnowBtn" class="ghost-btn danger-ghost" type="button">
+              🏳️ Bilmiyorum / Göster
+            </button>
+          </div>
+        </form>
+
+        <!-- Synonym Nudge Banner -->
+        <div id="synonymBanner" class="synonym-banner hidden"></div>
+
+        <!-- Feedback Area (After Check / Skip) -->
+        <div id="feedbackPanel" class="feedback-panel hidden">
+          <div class="feedback-main">
+            <div class="feedback-status" id="feedbackStatus">Doğru!</div>
+            <div class="feedback-answer-row">
+              <span id="correctEnglishWord" class="correct-word">word</span>
+              <button id="speakAnswerBtn" class="speak-mini-btn" type="button" title="Telaffuzu Dinle">
+                🔊 Dinle
+              </button>
+            </div>
+            <div id="feedbackDetail" class="feedback-detail"></div>
+          </div>
+          <button id="nextWordBtn" class="next-btn" type="button">
+            Sıradaki Kelime (Enter) →
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty Box State (when practicing an empty bucket) -->
+      <div id="emptyStateCard" class="quiz-card empty-state hidden">
+        <div class="empty-icon">🎉</div>
+        <h3 id="emptyStateTitle">Bu kutuda çalışılacak kelime kalmadı!</h3>
+        <p id="emptyStateDesc">Harika gidiyorsun. Tüm sınıf kelimelerine dönebilir veya başka bir kutu seçebilirsin.</p>
+        <button id="emptyReturnBtn" class="primary-btn" type="button">
+          Tüm Sınıfı Çalışmaya Devam Et
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== BOX INSPECTOR MODAL ==================== -->
+  <div id="boxModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span id="boxModalDot" class="box-dot"></span>
+          <h3 id="boxModalTitle">Kutu Kelimeleri</h3>
+          <span id="boxModalCount" class="count-pill">0</span>
+        </div>
+        <button id="closeBoxModalBtn" class="close-btn" type="button">✕</button>
+      </div>
+
+      <div class="modal-toolbar">
+        <input
+          id="boxSearchInput"
+          type="text"
+          class="search-input"
+          placeholder="Kelime veya anlam ara..."
+        />
+        <button id="practiceThisBoxBtn" class="primary-btn btn-sm" type="button">
+          🎯 Sadece Bu Kutuyu Çalış
+        </button>
+      </div>
+
+      <div id="boxWordsList" class="box-words-list">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADD WORD MODAL ==================== -->
+  <div id="addWordModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>➕ Yeni Kelime Ekle</h3>
+        <button id="closeAddWordModalBtn" class="close-btn" type="button">✕</button>
+      </div>
+      <p class="modal-desc">
+        Busuu'da veya videolarda karşına çıkan yeni kelimeleri istediğin sınıfa ekleyebilirsin.
+      </p>
+      <form id="addWordForm" class="modal-form">
+        <label>
+          <span>Seviye Sınıfı</span>
+          <select id="newWordLevel">
+            <option value="A1">A1 — Başlangıç</option>
+            <option value="A2">A2 — Temel</option>
+            <option value="B1">B1 — Orta</option>
+            <option value="B2">B2 — İyi Orta</option>
+            <option value="C1">C1 — İleri</option>
+          </select>
+        </label>
+        <label>
+          <span>İngilizce Kelime</span>
+          <input id="newWordEn" type="text" placeholder="Örn: blunder" required />
+        </label>
+        <label>
+          <span>Türkçe Anlamı</span>
+          <input id="newWordTr" type="text" placeholder="Örn: büyük hata, uyuma" required />
+        </label>
+        <label>
+          <span>Kelime Türü</span>
+          <input id="newWordPos" type="text" placeholder="isim / fiil / sıfat / zarf" value="kelime" />
+        </label>
+        <div id="addWordMsg" class="form-msg hidden"></div>
+        <button class="primary-btn full-width" type="submit">Kelimeyi Kaydet</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== BACKUP / RESTORE MODAL ==================== -->
+  <div id="backupModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>💾 İlerlemeyi Yedekle / İçe Aktar</h3>
+        <button id="closeBackupModalBtn" class="close-btn" type="button">✕</button>
+      </div>
+      <p class="modal-desc">
+        Çalışma verilerin bu tarayıcıya otomatik kaydedilir. Telefon ve bilgisayar arasında taşımak için yedeğini indirebilirsin.
+      </p>
+      <div class="backup-actions">
+        <button id="exportBtn" class="primary-btn full-width" type="button">
+          ⬇️ İlerlememi İndir (.json)
+        </button>
+        <label class="upload-label">
+          <span>⬆️ Yedek Dosyası Yükle (.json)</span>
+          <input id="importFileInput" type="file" accept=".json,application/json" hidden />
+        </label>
+        <hr class="divider" />
+        <button id="resetAllBtn" class="ghost-btn danger-ghost full-width" type="button">
+          🗑️ Tüm İlerlemeyi Sıfırla
+        </button>
+      </div>
+      <div id="backupMsg" class="form-msg hidden"></div>
+    </div>
+  </div>
+
+  <script src="data/words-a1-a2.js"></script>
+  <script src="data/words-b1-c1.js"></script>
+  <script src="data/words-b1-c1-part2.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
