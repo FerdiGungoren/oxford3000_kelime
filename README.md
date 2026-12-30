@@ -17,10 +17,9 @@ Oxford 3000 & 5000 kelime listesi tabanlı, aralıklı tekrar ve başarı oranı
 Herhangi bir kurulum gerekmez; `index.html` dosyasını tarayıcıda açman yeterlidir.
 
 ## GitHub Pages ile Yayınlama
-1. GitHub'da `oxford-kelime` adında yeni bir repo oluştur.
-2. Bu klasörü GitHub'a gönder:
+1. Klasörü GitHub'a gönder:
    ```bash
-   git remote add origin https://github.com/FerdiGungoren/oxford-kelime.git
+   git remote add origin https://github.com/FerdiGungoren/oxford3000_kelime.git
    git push -u origin main
    ```
-3. GitHub repo sayfasında **Settings → Pages → Branch: `main` / `(root)` → Save** seçtiğinde siten `https://ferdigungoren.github.io/oxford-kelime/` adresinde yayına girer!
+2. GitHub repo sayfasında **Settings → Pages → Branch: `main` / `(root)` → Save** seçtiğinde siten `https://ferdigungoren.github.io/oxford3000_kelime/` adresinde yayına girer! *(Not: Ücretsiz GitHub hesaplarında Pages için reponun Public olması gerekir; Private tutarak canlı yayınlamak istersen Vercel veya Cloudflare Pages'e ücretsiz bağlayabilirsin.)*
